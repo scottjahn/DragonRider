@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dragon Rider: Skies of the Hunter War</title>
+<meta name="description" content="Ride dragons, sink hunter fleets, race and train across an enormous archipelago." />
+<meta name="theme-color" content="#0d1620" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Dragon Rider" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1620; font-family: Georgia, 'Times New Roman', serif; color: #f3ead6; user-select: none; }
+  #app canvas { display: block; }
+  .hidden { display: none !important; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  .panel { background: linear-gradient(180deg, rgba(30,22,14,0.78), rgba(20,14,8,0.7)); border: 2px solid #8a6a3a; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,0.4); }
+  #stats { position: absolute; top: 14px; left: 14px; width: 300px; padding: 10px 12px; }
+  #dragonName { font-size: 20px; font-weight: bold; color: #ffd98a; letter-spacing: 0.5px; }
+  .lvlrow { font-size: 13px; color: #d8c8a8; margin: 2px 0 6px; display: flex; justify-content: space-between; }
+  .bar { height: 12px; background: rgba(0,0,0,0.55); border-radius: 6px; overflow: hidden; margin: 4px 0; position: relative; border: 1px solid rgba(255,255,255,0.08); }
+  .bar > div { height: 100%; transition: width 0.15s; }
+  .bar span { position: absolute; left: 6px; top: -1px; font-size: 10px; line-height: 13px; color: #fff; text-shadow: 0 1px 2px #000; font-family: system-ui, sans-serif; }
+  #xpBar { background: linear-gradient(90deg, #7b4dff, #c08bff); }
+  #hpBar { background: linear-gradient(90deg, #c62828, #ef5350); }
+  #stBar { background: linear-gradient(90deg, #f9a825, #ffe082); }
+  #brBar { background: linear-gradient(90deg, #00acc1, #80deea); }
+  #spBar { background: linear-gradient(90deg, #6d4c41, #a1887f); }
+  .bar.ready #spBar { background: linear-gradient(90deg, #ffb300, #ffe57f); }
+  #topright { position: absolute; top: 14px; right: 14px; padding: 8px 14px; font-size: 15px; display: flex; gap: 16px; }
+  #topright b { color: #ffd98a; }
+  #coords { position: absolute; bottom: 10px; left: 14px; font-size: 12px; color: rgba(255,255,255,0.7); font-family: system-ui, sans-serif; text-shadow: 0 1px 2px #000; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px solid rgba(255,255,255,0.85); border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,0.6); }
+  #crosshair::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #fff; border-radius: 50%; }
+  #crosshair.enemy { border-color: #ff5252; box-shadow: 0 0 8px rgba(255,60,60,0.8); }
+  #hitmarker { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; opacity: 0; transition: opacity 0.1s;
+    background: linear-gradient(45deg, transparent 46%, #fff 46%, #fff 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, #fff 46%, #fff 54%, transparent 54%);
+    -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px); }
+  #prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); padding: 8px 18px; font-size: 17px; color: #fff3d0; display: none; }
+  #modeLine { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); padding: 6px 16px; font-size: 14px; color: #bde6ff; display: none; }
+  #messages { position: absolute; left: 14px; top: 250px; width: 440px; display: flex; flex-direction: column; gap: 4px; }
+  .msg { font-size: 14px; text-shadow: 0 1px 3px #000, 0 0 2px #000; transition: opacity 1.2s; }
+  .msg.fade { opacity: 0; }
+  #centerMsg { position: absolute; left: 0; right: 0; top: 22%; text-align: center; opacity: 0; transition: opacity 0.5s; }
+  #centerMsg.show { opacity: 1; }
+  #centerMsg .big { font-size: 52px; font-weight: bold; color: #ffd98a; letter-spacing: 3px; text-shadow: 0 3px 12px rgba(0,0,0,0.8); }
+  #centerMsg .sub { font-size: 19px; color: #fff; margin-top: 6px; text-shadow: 0 2px 6px #000; }
+  #raceHud { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 8px 20px; text-align: center; font-size: 16px; display: none; min-width: 260px; }
+  #raceHud .rtitle { color: #ffd98a; font-weight: bold; }
+  #raceHud .countdown { font-size: 64px; color: #ffe14d; font-weight: bold; }
+  #raceHud .small { font-size: 11px; opacity: 0.7; }
+  #netWarn { position: absolute; left: 50%; top: 60%; transform: translateX(-50%); font-size: 24px; font-weight: bold; color: #ffab91; text-shadow: 0 2px 6px #000; display: none; animation: pulse 0.4s infinite alternate; }
+  @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
+  #damageVignette { position: absolute; inset: 0; box-shadow: inset 0 0 160px 40px rgba(200,0,0,0.85); opacity: 0; }
+  #minimap { position: absolute; right: 14px; bottom: 14px; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+  #stable { position: absolute; right: 14px; top: 64px; width: 420px; max-height: calc(100vh - 320px); overflow: hidden; padding: 10px 12px; display: none; font-size: 13px; }
+  @media (max-height: 760px) { #stable .desc { display: none; } }
+  #stable h2 { margin: 0 0 6px; color: #ffd98a; font-size: 20px; }
+  .card { display: flex; gap: 10px; align-items: flex-start; padding: 6px; border-radius: 6px; margin: 4px 0; background: rgba(255,255,255,0.04); }
+  .card.current { background: rgba(255,217,138,0.16); outline: 1px solid #ffd98a; }
+  .card.locked { opacity: 0.45; }
+  .card .key { width: 22px; height: 22px; border-radius: 4px; background: #8a6a3a; color: #fff; text-align: center; font-weight: bold; line-height: 22px; flex: none; }
+  .card .swatch { width: 26px; height: 26px; border-radius: 50%; border: 3px solid; flex: none; }
+  .card small { color: #d8c8a8; }
+  .card .desc { color: #b8a888; font-size: 11px; }
+  .tag { font-size: 10px; background: #ffd98a; color: #2a1a08; padding: 1px 5px; border-radius: 3px; }
+
+  /* ---------- big map ---------- */
+  #bigmap { position: fixed; inset: 0; background: rgba(10,8,4,0.75); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  #bigmapCanvas { width: min(86vh, 86vw); height: min(86vh, 86vw); border-radius: 6px; box-shadow: 0 10px 40px #000; }
+  .legend { margin-top: 8px; font-size: 13px; display: flex; gap: 16px; color: #e8dcc0; }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: middle; border: 1px solid #000; }
+
+  /* ---------- menus ---------- */
+  .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(20,30,45,0.55), rgba(5,8,12,0.92)); }
+  .menu { width: min(900px, 94vw); padding: 28px 34px; text-align: center; }
+  .menu h1 { font-size: 54px; margin: 0; color: #ffd98a; letter-spacing: 2px; text-shadow: 0 4px 18px rgba(0,0,0,0.7); }
+  .menu h1 small { display: block; font-size: 20px; color: #d8c8a8; letter-spacing: 6px; margin-top: 4px; }
+  .menu p.lead { font-size: 16px; color: #e8dcc0; max-width: 700px; margin: 14px auto; line-height: 1.5; }
+  .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 26px; text-align: left; margin: 16px auto; max-width: 720px; font-size: 14px; }
+  .controls div { display: flex; gap: 10px; }
+  kbd { display: inline-block; min-width: 92px; padding: 1px 6px; background: #3a2a18; border: 1px solid #8a6a3a; border-radius: 4px; color: #ffd98a; font-family: system-ui, sans-serif; font-size: 12px; text-align: center; }
+  button { font-family: Georgia, serif; font-size: 20px; padding: 10px 30px; margin: 8px; color: #2a1a08; background: linear-gradient(180deg, #ffe3a0, #d9a54a); border: 2px solid #8a6a3a; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  button.secondary { font-size: 14px; padding: 6px 14px; background: linear-gradient(180deg, #c8b89a, #9a8a6a); }
+  #loading { color: #bde6ff; min-height: 20px; font-size: 14px; }
+  .settings { font-size: 13px; color: #d8c8a8; margin-top: 8px; }
+  .settings input { vertical-align: middle; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="hud" class="hidden">
+  <div id="stats" class="panel">
+    <div id="dragonName">Night Striker</div>
+    <div class="lvlrow"><span>Rider Level <b id="lvl">1</b></span><span id="xpText"></span></div>
+    <div class="bar"><div id="xpBar" style="width:0"></div></div>
+    <div class="bar"><div id="hpBar"></div><span>Health</span></div>
+    <div class="bar"><div id="stBar"></div><span>Stamina [Shift]</span></div>
+    <div class="bar"><div id="brBar"></div><span id="brLabel">Breath</span></div>
+    <div class="bar"><div id="spBar"></div><span id="spLabel">Special</span></div>
+  </div>
+  <div id="topright" class="panel">
+    <span>Gold <b id="gold">0</b></span>
+    <span>Wing <b id="allies">0</b></span>
+    <span>Ships sunk <b id="sunk">0</b></span>
+    <span>Riders downed <b id="kills">0</b></span>
+  </div>
+  <div id="raceHud" class="panel"></div>
+  <div id="crosshair"></div>
+  <div id="hitmarker"></div>
+  <div id="messages"></div>
+  <div id="centerMsg"></div>
+  <div id="prompt" class="panel"></div>
+  <div id="modeLine" class="panel"></div>
+  <div id="netWarn"></div>
+  <div id="damageVignette"></div>
+  <div id="coords"></div>
+  <div id="stable" class="panel">
+    <h2>Dragon Stable</h2>
+    <div style="font-size:13px;color:#d8c8a8">Your dragon is resting. Press a number to switch dragons, <b>[F]</b> to launch.</div>
+    <div id="stableList"></div>
+  </div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+</div>
+
+<div id="bigmap" class="hidden">
+  <canvas id="bigmapCanvas" width="900" height="900"></canvas>
+  <div class="legend">
+    <span><i style="background:#2a5aa0"></i>Villages</span>
+    <span><i style="background:#3d8bff"></i>Dragon Carriers</span>
+    <span><i style="background:#e53935"></i>Hunter ships (nearby)</span>
+    <span><i style="background:#ffd34d"></i>Races</span>
+    <span><i style="background:#9b5cff"></i>Wild nests</span>
+    <span><i style="background:#e07a20"></i>Training Arena</span>
+    <span><i style="background:#4fc3f7"></i>Your turrets</span>
+    <span>[M] close</span>
+  </div>
+</div>
+
+<div id="title" class="screen">
+  <div class="menu panel">
+    <h1>DRAGON RIDER<small>SKIES OF THE HUNTER WAR</small></h1>
+    <p class="lead">Dragon hunters have come to the Archipelago with nets, ballistae and fleets of wooden warships.
+      Ride your Night Striker, sink their ships, win races, train wild dragons to fly at your side —
+      and grow in strength until the Mother of All Dragons answers your call.</p>
+    <div class="controls">
+      <div><kbd>Mouse</kbd> Steer / aim</div>
+      <div><kbd>Left click</kbd> Breath attack</div>
+      <div><kbd>W / S</kbd> Speed up / slow down</div>
+      <div><kbd>Shift</kbd> Boost (stamina)</div>
+      <div><kbd>Space</kbd> Climb · take off · break nets</div>
+      <div><kbd>C / Ctrl</kbd> Dive</div>
+      <div><kbd>A / D</kbd> Barrel-roll dodge</div>
+      <div><kbd>R</kbd> Dragon special ability</div>
+      <div><kbd>E</kbd> Race · train · tame (hold)</div>
+      <div><kbd>F</kbd> Dock on carrier / stable</div>
+      <div><kbd>T</kbd> Place turret (100 gold)</div>
+      <div><kbd>M</kbd> World map</div>
+      <div><kbd>Mouse wheel</kbd> Camera distance</div>
+      <div><kbd>Esc</kbd> Pause</div>
+    </div>
+    <div id="loading">Loading...</div>
+    <button id="playBtn" disabled>Loading...</button>
+    <button id="resetBtn" class="secondary" style="display:none">New game</button>
+    <button id="installBtn" class="secondary" style="display:none">Install app</button>
+    <div class="settings">Mouse sensitivity <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1">
+      &nbsp; <label><input id="invert" type="checkbox"> Invert Y</label></div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="menu panel">
+    <h1>PAUSED</h1>
+    <p class="lead">Progress is saved automatically.</p>
+    <div class="controls">
+      <div><kbd>Mouse</kbd> Steer / aim</div>
+      <div><kbd>Left click</kbd> Breath attack</div>
+      <div><kbd>W / S</kbd> Speed up / slow down</div>
+      <div><kbd>Shift</kbd> Boost</div>
+      <div><kbd>Space</kbd> Climb · take off · break nets</div>
+      <div><kbd>A / D</kbd> Barrel-roll dodge</div>
+      <div><kbd>R</kbd> Special</div>
+      <div><kbd>E</kbd> Race · train · tame</div>
+      <div><kbd>F</kbd> Dock / launch</div>
+      <div><kbd>T</kbd> Place turret</div>
+      <div><kbd>M</kbd> Map</div>
+      <div><kbd>Backspace</kbd> Quit race / training</div>
+    </div>
+    <button id="resumeBtn">Resume</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

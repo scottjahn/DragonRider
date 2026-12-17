@@ -1,0 +1,19 @@
+{
+  "name": "dragonrider",
+  "version": "1.0.0",
+  "description": "Dragon Rider: Skies of the Hunter War - a 3D dragon flight combat game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}
