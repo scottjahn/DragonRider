@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Dragon Rider: Skies of the Hunter War</title>
 <meta name="description" content="Ride dragons, sink hunter fleets, race and train across an enormous archipelago." />
 <meta name="theme-color" content="#0d1620" />
@@ -93,6 +93,70 @@
   #loading { color: #bde6ff; min-height: 20px; font-size: 14px; }
   .settings { font-size: 13px; color: #d8c8a8; margin-top: 8px; }
   .settings input { vertical-align: middle; }
+  .touchOnly, .tapOnly { display: none; }
+  body.touch .tapOnly { display: inline; }
+
+  /* ---------- touch controls ---------- */
+  #touch { position: absolute; inset: 0; display: none; }
+  body.touch #touch { display: block; }
+  body.touch, body.touch canvas { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; }
+  #tLook { position: absolute; inset: 0; pointer-events: auto; }
+  #tStickZone { position: absolute; left: 0; bottom: 0; width: 42%; height: 62%; pointer-events: auto; }
+  #tStick { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.18); pointer-events: none; }
+  #tKnob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 50%;
+    background: rgba(255,230,170,0.55); border: 2px solid rgba(255,255,255,0.7); transform: translate(-50%,-50%); }
+  .tbtn { position: absolute; pointer-events: auto; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    text-align: center; font: bold 11px system-ui, sans-serif; color: #fff3d0; letter-spacing: 0.5px; line-height: 1.1;
+    background: rgba(30,22,14,0.55); border: 2px solid rgba(255,217,138,0.6); box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+  .tbtn.on { background: rgba(255,217,138,0.55); color: #2a1a08; }
+  .tbtn.glow { border-color: #ffe14d; box-shadow: 0 0 12px rgba(255,225,77,0.75); }
+  /* right-thumb cluster around the fire button */
+  #tFire { width: 96px; height: 96px; right: calc(22px + env(safe-area-inset-right)); bottom: 26px; font-size: 15px; background: rgba(120,40,160,0.5); border-color: #c08bff; }
+  #tUp { right: calc(40px + env(safe-area-inset-right)); bottom: 140px; }
+  #tDown { right: calc(110px + env(safe-area-inset-right)); bottom: 112px; }
+  #tBoost { right: calc(136px + env(safe-area-inset-right)); bottom: 36px; }
+  #tSpecial { right: calc(180px + env(safe-area-inset-right)); bottom: 104px; font-size: 9px; }
+  #tDodge { right: calc(206px + env(safe-area-inset-right)); bottom: 30px; width: 50px; height: 50px; }
+  #tAction { right: calc(112px + env(safe-area-inset-right)); bottom: 182px; background: rgba(40,110,60,0.6); border-color: #a5d6a7; }
+  /* small utility buttons along the top */
+  #tMap, #tTurret, #tDock, #tQuit, #tPause { top: calc(8px + env(safe-area-inset-top)); width: 56px; height: 34px; border-radius: 8px; font-size: 10px; }
+  #tPause { left: calc(50% + 96px); width: 40px; font-size: 12px; }
+  #tDock { left: calc(50% + 34px); }
+  #tTurret { left: calc(50% - 28px); }
+  #tMap { left: calc(50% - 90px); }
+  #tQuit { left: calc(50% - 152px); border-color: #ff8a80; }
+  #tUp.hidden, .tbtn.hidden { display: none; }
+
+  /* compact HUD on touch screens */
+  body.touch #stats { transform: scale(0.68); transform-origin: top left; top: calc(6px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); }
+  body.touch #topright { transform: scale(0.68); transform-origin: top right; top: 6px; right: calc(6px + env(safe-area-inset-right)); gap: 10px; }
+  body.touch #minimap { width: 104px; height: 104px; bottom: auto; top: 44px; right: calc(10px + env(safe-area-inset-right)); }
+  body.touch #messages { top: 136px; left: calc(10px + env(safe-area-inset-left)); width: 300px; }
+  body.touch .msg { font-size: 12px; }
+  body.touch #coords { display: none; }
+  body.touch #raceHud { top: 50px; font-size: 13px; }
+  body.touch #raceHud .countdown { font-size: 44px; }
+  body.touch #prompt { bottom: auto; top: 62%; font-size: 14px; }
+  body.touch #modeLine { bottom: auto; top: 50px; font-size: 12px; }
+  body.touch #centerMsg { top: 18%; }
+  body.touch #centerMsg .big { font-size: 32px; }
+  body.touch #centerMsg .sub { font-size: 14px; padding: 0 20px; }
+  body.touch #netWarn { font-size: 18px; top: 40%; }
+  body.touch.docked #modeLine { display: none !important; }
+  body.touch #stable { touch-action: pan-y; pointer-events: auto; z-index: 2; top: 50px; right: auto; left: 50%; transform: translateX(-50%); width: min(420px, 70vw); max-height: calc(100vh - 70px); overflow-y: auto; }
+  body.touch #stable .card { cursor: pointer; }
+  body.touch .legend { flex-wrap: wrap; justify-content: center; font-size: 11px; gap: 8px; }
+  body.touch .keysOnly { display: none; }
+  body.touch .touchOnly { display: grid; }
+  body.touch .menu { padding: 14px 18px; max-height: 96vh; overflow-y: auto; }
+  @media (max-height: 500px) {
+    .menu h1 { font-size: 32px; }
+    .menu h1 small { font-size: 12px; letter-spacing: 3px; }
+    .menu p.lead { font-size: 13px; margin: 8px auto; }
+    .controls { font-size: 12px; margin: 8px auto; }
+    button { font-size: 16px; padding: 8px 22px; margin: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -104,7 +168,7 @@
     <div class="lvlrow"><span>Rider Level <b id="lvl">1</b></span><span id="xpText"></span></div>
     <div class="bar"><div id="xpBar" style="width:0"></div></div>
     <div class="bar"><div id="hpBar"></div><span>Health</span></div>
-    <div class="bar"><div id="stBar"></div><span>Stamina [Shift]</span></div>
+    <div class="bar"><div id="stBar"></div><span>Stamina</span></div>
     <div class="bar"><div id="brBar"></div><span id="brLabel">Breath</span></div>
     <div class="bar"><div id="spBar"></div><span id="spLabel">Special</span></div>
   </div>
@@ -126,10 +190,11 @@
   <div id="coords"></div>
   <div id="stable" class="panel">
     <h2>Dragon Stable</h2>
-    <div style="font-size:13px;color:#d8c8a8">Your dragon is resting. Press a number to switch dragons, <b>[F]</b> to launch.</div>
+    <div style="font-size:13px;color:#d8c8a8">Your dragon is resting. <span class="keysOnly">Press a number to switch dragons, <b>[F]</b> to launch.</span><span class="tapOnly">Tap a dragon to ride it, <b>LAUNCH</b> to fly.</span></div>
     <div id="stableList"></div>
   </div>
   <canvas id="minimap" width="220" height="220"></canvas>
+  <div id="touch"></div>
 </div>
 
 <div id="bigmap" class="hidden">
@@ -142,7 +207,7 @@
     <span><i style="background:#9b5cff"></i>Wild nests</span>
     <span><i style="background:#e07a20"></i>Training Arena</span>
     <span><i style="background:#4fc3f7"></i>Your turrets</span>
-    <span>[M] close</span>
+    <span><span class="keysOnly">[M]</span><span class="tapOnly">Tap</span> close</span>
   </div>
 </div>
 
@@ -152,7 +217,19 @@
     <p class="lead">Dragon hunters have come to the Archipelago with nets, ballistae and fleets of wooden warships.
       Ride your Night Striker, sink their ships, win races, train wild dragons to fly at your side —
       and grow in strength until the Mother of All Dragons answers your call.</p>
-    <div class="controls">
+    <div class="controls touchOnly">
+      <div><kbd>Left stick</kbd> Steer · walk when landed</div>
+      <div><kbd>Drag right side</kbd> Look / aim</div>
+      <div><kbd>FIRE</kbd> Breath attack (drag to aim)</div>
+      <div><kbd>BOOST</kbd> Fly faster (stamina)</div>
+      <div><kbd>UP / DIVE</kbd> Climb · take off · break nets</div>
+      <div><kbd>ROLL</kbd> Barrel-roll dodge</div>
+      <div><kbd>SPECIAL</kbd> Dragon special ability</div>
+      <div><kbd>ACTION</kbd> Race · train · tame (hold)</div>
+      <div><kbd>DOCK</kbd> Dock on carrier / launch</div>
+      <div><kbd>TURRET</kbd> Place turret (100 gold)</div>
+    </div>
+    <div class="controls keysOnly">
       <div><kbd>Mouse</kbd> Steer / aim</div>
       <div><kbd>Left click</kbd> Breath attack</div>
       <div><kbd>W / S</kbd> Speed up / slow down</div>
@@ -172,7 +249,7 @@
     <button id="playBtn" disabled>Loading...</button>
     <button id="resetBtn" class="secondary" style="display:none">New game</button>
     <button id="installBtn" class="secondary" style="display:none">Install app</button>
-    <div class="settings">Mouse sensitivity <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1">
+    <div class="settings">Look sensitivity <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1">
       &nbsp; <label><input id="invert" type="checkbox"> Invert Y</label></div>
   </div>
 </div>
@@ -181,7 +258,7 @@
   <div class="menu panel">
     <h1>PAUSED</h1>
     <p class="lead">Progress is saved automatically.</p>
-    <div class="controls">
+    <div class="controls keysOnly">
       <div><kbd>Mouse</kbd> Steer / aim</div>
       <div><kbd>Left click</kbd> Breath attack</div>
       <div><kbd>W / S</kbd> Speed up / slow down</div>

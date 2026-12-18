@@ -15,6 +15,7 @@ import { initHUD, updateHUD, message, centerMessage } from './hud.js';
 import { initAudio, sound } from './audio.js';
 import { save, load, wipeSave } from './progress.js';
 import { initPWA, promptInstall } from './pwa.js';
+import { TouchControls, isTouchDevice } from './touch.js';
 
 initPWA();
 
@@ -23,8 +24,11 @@ const $ = (id) => document.getElementById(id);
 const setStatus = (t) => { $('loading').textContent = t; };
 
 // ---------- renderer / scene ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+G.touch = isTouchDevice();
+if (G.touch) document.body.classList.add('touch');
+const renderer = new THREE.WebGLRenderer({ antialias: !G.touch, powerPreference: 'high-performance' });
+// phones have very dense screens and weaker GPUs: render at a lower resolution there
+renderer.setPixelRatio(Math.min(devicePixelRatio, G.touch ? 1 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -44,7 +48,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
 const sunDir = new V3(0.4, 0.6, 0.3).normalize();
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(G.touch ? 1024 : 2048, G.touch ? 1024 : 2048);
 const sc = sun.shadow.camera;
 sc.left = -160; sc.right = 160; sc.top = 160; sc.bottom = -160; sc.near = 10; sc.far = 1200;
 sun.shadow.bias = -0.0005;
@@ -62,6 +66,8 @@ G.smoke.setViewport(innerHeight, camera.fov);
 initLights(scene);
 
 const input = new Input(renderer.domElement);
+input.touch = G.touch;
+const touch = G.touch ? new TouchControls(input, { onPause: () => input.onLockChange(false) }) : null;
 initHUD();
 
 addEventListener('resize', () => {
@@ -125,6 +131,13 @@ async function setup() {
 function startPlaying() {
   if (!ready) return;
   initAudio();
+  if (G.touch) {
+    // fill the screen and hold landscape where the browser allows it (not supported on iOS Safari)
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    }
+  }
   input.lock();
 }
 $('playBtn').addEventListener('click', () => {
@@ -145,6 +158,9 @@ $('installBtn').addEventListener('click', () => promptInstall());
 $('sens').addEventListener('input', (e) => { G.settings.sens = parseFloat(e.target.value); });
 $('invert').addEventListener('change', (e) => { G.settings.invert = e.target.checked; });
 renderer.domElement.addEventListener('click', () => { if (G.ui === 'play' && !input.locked) startPlaying(); });
+
+// pause when the tab or app goes to the background (phones switch apps a lot)
+document.addEventListener('visibilitychange', () => { if (document.hidden && (G.ui === 'play' || G.ui === 'map')) input.onLockChange(false); });
 
 input.onLockChange = (locked) => {
   if (locked) {
@@ -226,6 +242,7 @@ function tick() {
 
     G.time += dt;
     rebuildTargets();
+    if (touch) touch.update(dt);
     const wasDocked = p.state === 'docked';
     p.update(dt, input);
     if (input.pressed('KeyF') && !wasDocked && p.state !== 'docked' && p.alive && !G.activity) p.tryDock();

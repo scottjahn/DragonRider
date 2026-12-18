@@ -1,6 +1,7 @@
 // HTML overlay HUD
 import { G, xpForLevel, MAX_LEVEL } from './G.js';
 import { SPECIES } from './species.js';
+import { touchText } from './touch.js';
 
 const $ = (id) => document.getElementById(id);
 let els = null;
@@ -22,7 +23,7 @@ export function message(text, color = '#fff') {
   const d = document.createElement('div');
   d.className = 'msg';
   d.style.color = color;
-  d.textContent = text;
+  d.textContent = touchText(text);
   els.messages.prepend(d);
   while (els.messages.children.length > 7) els.messages.lastChild.remove();
   setTimeout(() => d.classList.add('fade'), 4500);
@@ -32,14 +33,14 @@ export function message(text, color = '#fff') {
 let centerTimer = null;
 export function centerMessage(text, sub = '', ms = 2600) {
   if (!els) return;
-  els.center.innerHTML = `<div class="big">${text}</div>${sub ? `<div class="sub">${sub}</div>` : ''}`;
+  els.center.innerHTML = `<div class="big">${text}</div>${sub ? `<div class="sub">${touchText(sub)}</div>` : ''}`;
   els.center.classList.add('show');
   clearTimeout(centerTimer);
   centerTimer = setTimeout(() => els.center.classList.remove('show'), ms);
 }
 
 export function prompt(text) {
-  promptText = text;
+  promptText = touchText(text);
   promptSetAt = G.time;
 }
 
@@ -48,7 +49,7 @@ export function damageFlash() { dmgT = 0.5; }
 
 export function setRaceHud(html) {
   if (!els) return;
-  els.race.innerHTML = html || '';
+  els.race.innerHTML = touchText(html) || '';
   els.race.style.display = html ? 'block' : 'none';
 }
 
@@ -66,7 +67,7 @@ export function updateHUD(dt) {
   els.brLabel.textContent = p.breath.label();
   const spReady = p.specialCd <= 0;
   els.sp.style.width = (spReady ? 100 : (1 - p.specialCd / p.spec.specialCd) * 100) + '%';
-  els.spLabel.textContent = `[R] ${p.spec.special}${spReady ? ' — READY' : ''}`;
+  els.spLabel.textContent = touchText(`[R] ${p.spec.special}${spReady ? ' — READY' : ''}`);
   els.sp.parentElement.classList.toggle('ready', spReady);
   els.gold.textContent = Math.floor(pr.gold);
   els.allies.textContent = G.dragons.filter((d) => d.alive && d.faction === 'ally' && d.role === 'wing').length;
@@ -78,7 +79,7 @@ export function updateHUD(dt) {
   if (p.state === 'docked') mode = 'DOCKED — [F] launch · [1-6] switch dragon';
   else if (p.state === 'landed') mode = 'LANDED — [Space] take off · WASD walk';
   else if (G.turretMode) mode = 'TURRET PLACEMENT — [Left click] build (100 gold) · [T] cancel';
-  els.mode.textContent = mode;
+  els.mode.textContent = touchText(mode);
   els.mode.style.display = mode ? 'block' : 'none';
 
   if (G.time - promptSetAt > 0.15) promptText = '';
@@ -90,7 +91,7 @@ export function updateHUD(dt) {
   dmgT -= dt;
   els.vignette.style.opacity = Math.max(0, dmgT) * 1.4 + (p.hp / p.maxHp < 0.3 ? 0.25 + Math.sin(G.time * 6) * 0.1 : 0);
   els.net.style.display = p.netted > 0 ? 'block' : 'none';
-  if (p.netted > 0) els.net.textContent = `NETTED! Mash SPACE to break free (${p.netStrength})`;
+  if (p.netted > 0) els.net.textContent = touchText(`NETTED! Mash SPACE to break free (${p.netStrength})`);
   els.cross.classList.toggle('enemy', !!G.aimEntity);
   els.cross.style.display = p.state === 'docked' ? 'none' : 'block';
   els.stable.style.display = p.state === 'docked' ? 'block' : 'none';

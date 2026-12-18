@@ -30,6 +30,16 @@ Then open http://localhost:5199 (or the port Vite prints). Click **Begin Adventu
 | M | World map |
 | Backspace | Quit race / training |
 
+### Touch (phones and tablets)
+
+Touch controls switch on automatically on touch-screen devices; add `?touch` to the URL to force them on a desktop (`?touch=0` forces them off). Landscape works best.
+
+- **Left half:** a floating stick that steers in the air and walks on the ground.
+- **Right half:** drag to look and aim. You can also drag the **FIRE** button while holding it.
+- **Thumb cluster:** FIRE, UP (take off, break nets), DIVE, BOOST, ROLL, SPECIAL, and ACTION (appears when there's something to race, train or tame).
+- **Top bar:** MAP, TURRET, DOCK/LAUNCH, QUIT (only during races and training), and pause.
+- **Docked:** tap a dragon in the stable to ride it.
+
 ## Dragons
 
 | Level | Dragon | Breath | Special |

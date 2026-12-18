@@ -31,7 +31,15 @@ export class Input {
       if (this.onLockChange) this.onLockChange(this.locked);
     });
   }
+  // used by the touch controls to hold and release virtual keys
+  press(code) {
+    if (!this.keys.has(code)) this.justPressed.add(code);
+    this.keys.add(code);
+  }
+  release(code) { this.keys.delete(code); }
   lock() {
+    // Touch devices have no pointer to lock: go straight to play.
+    if (this.touch) { if (this.onLockChange) this.onLockChange(true); return; }
     // Some embedded browsers refuse pointer lock: fall back to plain mouse movement.
     const fail = () => {
       if (document.pointerLockElement === this.canvas) return;
